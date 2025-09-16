@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>🐾 Pet GPS Tracker</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: #000; /* Black */
+      color: #fff;      
+      min-height: 100vh;
+    }
+    h1 {
+      font-size: 34px; /* Bigger heading */
+      margin-bottom: 15px;
+      color: #4da6ff; /* Blue shade for heading */
+    }
+    #live {
+      display: inline-block;
+      margin-left: 8px;
+      width: 16px; /* Larger live dot */
+      height: 16px;
+      background: blue;
+      border-radius: 50%;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0% { opacity: 1; }
+      50% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .pet-card {
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(255,255,255,0.2);
+      display: inline-block;
+      margin-top: 25px;
+      width: 360px; /* Larger card */
+      animation: fadeIn 0.5s;
+      color: #fff;
+    }
+    .pet-card img {
+      width: 180px; /* Bigger image */
+      height: 180px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid #3399ff;
+    }
+    .pet-name {
+      font-size: 32px; /* Larger name */
+      font-weight: bold;
+      margin-top: 15px;
+      color: #80d4ff;
+    }
+    #coords {
+      margin: 20px 0;
+      font-size: 22px; /* Larger text */
+      background: #333;
+      padding: 14px;
+      border-radius: 12px;
+      color: #99ccff;
+    }
+    button {
+      padding: 20px 34px; /* Bigger button */
+      font-size: 18px;
+      border: none;
+      background: #3399ff;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: #0066cc; }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🐾 Pet Tracker <span id="live"></span></h1>
+
+  <div class="pet-card">
+    <img src="C:\Users\ASUS\OneDrive\Desktop\smart pet care system\pet.jpg" alt="Pet">
+    <div class="pet-name">RUBY  🐶</div>
+    <div id="coords">Loading location...</div>
+    <button onclick="openMap()">📍 Open in Google Maps</button>
+  </div>
+
+  <script>
+    let channelID = "3075886";   // 🔹 Replace with your channel ID
+    let readAPIKey = "DPR1MB0OEPJ92V0Q
+";         // 🔹 Add if private channel
+
+    async function loadData() {
+      let url = `https://api.thingspeak.com/channels/${channelID}/feeds.json?results=1`;
+      if (readAPIKey) url += `&api_key=${readAPIKey}`;
+
+      let response = await fetch(url);
+      let data = await response.json();
+
+      let feed = data.feeds[0];
+      let lat = parseFloat(feed.field1);
+      let lon = parseFloat(feed.field2);
+      let time = new Date(feed.created_at).toLocaleString();
+
+      if (!isNaN(lat) && !isNaN(lon)) {
+        document.getElementById("coords").innerHTML =
+          `📍 Lat: <b>${lat.toFixed(5)}</b>, Lon: <b>${lon.toFixed(5)}</b><br>⏱ ${time}`;
+        return { lat, lon };
+      } else {
+        document.getElementById("coords").innerHTML = "⚠ No coordinates yet.";
+        return null;
+      }
+    }
+
+    async function openMap() {
+      let coords = await loadData();
+      if (coords) {
+        let mapsURL = `https://www.google.com/maps?q=${coords.lat},${coords.lon}`;
+        window.open(mapsURL, "_blank");
+      }
+    }
+
+    // Auto-refresh every 15s
+    loadData();
+    setInterval(loadData, 15000);
+  </script>
+</body>
+</html>
